@@ -158,7 +158,7 @@ const hariLalu=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const now0=new Date(),HIDUP=iso(hariLalu(new Date(now0.getFullYear(),now0.getMonth()-1,1),-7));
 function pasang(){
   const tm=setTimeout(()=>{lambat=true;info()},10000);
-  const beres=s=>{if(!s.metadata.fromCache){clearTimeout(tm);lambat=false;siap=true;info()}};
+  const beres=s=>{if(!s.metadata.fromCache){clearTimeout(tm);lambat=false;siap=true;masalah='';info()}};
   const mati=e=>{clearTimeout(tm);lambat=false;masalah='putus';info();gambar()};
   store.collection('penjualan').where('tgl','>=',HIDUP).onSnapshot(s=>{for(const c of s.docChanges())c.type=='removed'?docs.delete(c.doc.id):docs.set(c.doc.id,c.doc.data());beres(s);gambar()},mati);
   store.collection('batal').where('tgl','>=',HIDUP).onSnapshot(s=>{for(const c of s.docChanges())c.type=='removed'?batal.delete(c.doc.id):batal.set(c.doc.id,c.doc.data());gambar()},mati)}
