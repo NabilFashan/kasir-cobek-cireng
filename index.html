@@ -276,7 +276,7 @@ function buatStore(base){
         const tick=async()=>{try{const arr=await api('/api/coll/'+name+'?'+qs(f));if(mati)return;const cur=new Map(arr.map(x=>[x.id,x.data])),ch=[];
             for(const [id,d] of cur){const p=last.get(id);if(!p||JSON.stringify(p)!==JSON.stringify(d))ch.push({type:p?'modified':'added',doc:{id,data:()=>d}})}
             for(const id of last.keys())if(!cur.has(id))ch.push({type:'removed',doc:{id,data:()=>undefined}});
-            last=cur;cb({docChanges:ch,metadata:{fromCache:false}})}catch(e){err&&err(e)}};
+            last=cur;cb({docChanges:()=>ch,metadata:{fromCache:false}})}catch(e){err&&err(e)}};
         tick();t=setInterval(tick,3500);return{unsubscribe:()=>{mati=true;clearInterval(t)}}}};
     return c};
   return{doc,collection}}
