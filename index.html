@@ -284,7 +284,9 @@ function buatStore(base){
   return{doc,collection}}
 let nyambung=false;
 async function sambung(){if(store||nyambung)return;nyambung=true;
-  try{let base=null;try{const r=await fetch('api.json?ts='+Date.now(),{cache:'no-store'});if(r.ok)base=(await r.json()).api||null}catch{}
+  try{let base=null;
+    try{const h=await fetch('/api/health',{cache:'no-store'});if(h.ok)base=''}catch{}
+    if(base===null)try{const r=await fetch('api.json?ts='+Date.now(),{cache:'no-store'});if(r.ok)base=(await r.json()).api||null}catch{}
     if(!base)throw 0;
     const st=buatStore(base);await st.collection('penjualan').where('tgl','>=',HIDUP).get();
     store=st;masalah='';lambat=false;info();pasang();lanjut()}

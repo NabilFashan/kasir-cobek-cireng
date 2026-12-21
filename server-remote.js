@@ -3,6 +3,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 const PORT = process.env.PORT || 8095;
 const DBF = path.join(__dirname, 'db.json');
 
@@ -109,7 +110,18 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p.startsWith('/api/')) return json(res, 404, { error: 'no route' });
-    return json(res, 200, { ok: true, service: 'kasir-cobek-api' });
+
+    // static app files from repo dir
+    const ROOT = path.join(__dirname, 'repo');
+    let f = path.join(ROOT, p === '/' ? 'index.html' : p);
+    if (!f.startsWith(ROOT)) return json(res, 403, { error: 'no' });
+    if (f.endsWith('/') || p === '/') f = path.join(ROOT, 'index.html');
+    fs.readFile(f, (err, buf) => {
+      if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('404'); }
+      const ext = path.extname(f).toLowerCase();
+      res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.html' || ext === '.js' || ext === '.json' ? 'no-cache' : 'public, max-age=600' });
+      res.end(buf);
+    });
   } catch (e) {
     json(res, 500, { error: String(e.message || e) });
   }
