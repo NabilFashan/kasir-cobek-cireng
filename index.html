@@ -263,9 +263,11 @@ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.star
 dl={save:({filename,data})=>{const b=new Blob([data],{type:'text/csv;charset=utf-8'}),a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);return Promise.resolve()}};
 $('#unduh').hidden=false;
 function buatStore(base){
-  const api=async(p,o)=>{let r;try{r=await fetch(base+p,o)}catch(e){throw Object.assign(new Error('net'),{code:'unavailable'})}
+  let cur=base;
+  const api=async(p,o)=>{let r;try{r=await fetch(cur+p,o)}catch(e){throw Object.assign(new Error('net'),{code:'unavailable'})}
     if(!r.ok)throw Object.assign(new Error('http '+r.status),{code:r.status==400?'invalid_argument':'unavailable'});
     return r.json()};
+  const segar=async()=>{try{const r=await fetch('api.json?ts='+Date.now(),{cache:'no-store'});if(r.ok){const b=(await r.json()).api;if(b&&b!==cur){cur=b;return true}}}catch{}return false};
   const qs=f=>{const q=new URLSearchParams();for(const [k,op,v] of f){if(k=='tgl'){if(op=='>=')q.set('from',v);if(op=='<=')q.set('to',v)}}return q.toString()};
   const doc=p=>{const i=p.indexOf('/'),c=p.slice(0,i),id=p.slice(i+1),u='/api/doc/'+c+'/'+encodeURIComponent(id);
     return{set:d=>api(u,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(d)}),delete:()=>api(u,{method:'DELETE'})}};
@@ -273,10 +275,10 @@ function buatStore(base){
       where:(k,op,v)=>{f=[...f,[k,op,v]];return c},
       get:async()=>{const arr=await api('/api/coll/'+name+'?'+qs(f));return{docs:arr.map(x=>({id:x.id,data:()=>x.data}))}},
       onSnapshot:(cb,err)=>{let last=new Map(),t=null,mati=false;
-        const tick=async()=>{try{const arr=await api('/api/coll/'+name+'?'+qs(f));if(mati)return;const cur=new Map(arr.map(x=>[x.id,x.data])),ch=[];
-            for(const [id,d] of cur){const p=last.get(id);if(!p||JSON.stringify(p)!==JSON.stringify(d))ch.push({type:p?'modified':'added',doc:{id,data:()=>d}})}
-            for(const id of last.keys())if(!cur.has(id))ch.push({type:'removed',doc:{id,data:()=>undefined}});
-            last=cur;cb({docChanges:()=>ch,metadata:{fromCache:false}})}catch(e){err&&err(e)}};
+        const tick=async()=>{try{const arr=await api('/api/coll/'+name+'?'+qs(f));if(mati)return;const peta=new Map(arr.map(x=>[x.id,x.data])),ch=[];
+            for(const [id,d] of peta){const p=last.get(id);if(!p||JSON.stringify(p)!==JSON.stringify(d))ch.push({type:p?'modified':'added',doc:{id,data:()=>d}})}
+            for(const id of last.keys())if(!peta.has(id))ch.push({type:'removed',doc:{id,data:()=>undefined}});
+            last=peta;cb({docChanges:()=>ch,metadata:{fromCache:false}})}catch(e){if(await segar()){tick();return}err&&err(e)}};
         tick();t=setInterval(tick,3500);return{unsubscribe:()=>{mati=true;clearInterval(t)}}}};
     return c};
   return{doc,collection}}
