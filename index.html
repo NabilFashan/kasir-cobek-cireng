@@ -149,8 +149,8 @@ async function kirim(id){
   k.jalan=false;info()}
 const nunggu=()=>Object.values(kerja).filter(k=>k.kotor||k.jalan&&k.ok===false).length;
 function info(){let t='';
-  if(masalah=='tolak')t='HP ini belum punya izin menyimpan. Catatan aman sementara di HP ini. Minta pemilik mengundang akunmu sebagai Editor.';
-  else if(masalah=='putus')t='Belum tersambung ke data bersama. Catatan aman sementara di HP ini. Pastikan sudah masuk akun Claude, lalu buka ulang.';
+  if(masalah=='tolak')t='Server menolak menyimpan. Catatan aman sementara di HP ini.';
+  else if(masalah=='putus')t='Belum tersambung ke data bersama. Catatan aman sementara di HP ini, nanti terkirim otomatis.';
   else if(nunggu()&&(lambat||Object.values(kerja).some(k=>k.ok===false)))t='Ada penjualan yang belum terkirim. Dicoba lagi otomatis begitu sinyal ada.';
   else if(lambat)t='Data belum bisa dimuat. Angka rekap mungkin belum lengkap.';
   $('#info').textContent=t;$('#info').hidden=!t}
@@ -231,9 +231,9 @@ $('#simpan').onclick=()=>{const tot=total();if(!tot)return;const n=new Date(),tg
   pesan(rp(tot)+' '+(t.b=='qr'?'QR':'tunai')+' dicatat'+(t.u>tot?'. Kembali '+rp(t.u-tot):''),()=>setBatal(t.id,tgl,true))};
 
 /* ---------- batalkan ---------- */
-function setBatal(id,tgl,ya){const v={tgl,k:kasir,t:Date.now()};ya?batal.set(id,v):batal.delete(id);
-  ls.set('cc:batal',JSON.stringify(Object.fromEntries(batal)));gambar();
-  pesan(ya?'Penjualan dibatalkan':'Penjualan dikembalikan')}
+async function setBatal(id,tgl,ya){const dulu=batal.get(id),v={tgl,k:kasir,t:Date.now()};ya?batal.set(id,v):batal.delete(id);gambar();
+  try{if(!store)throw 0;const r=store.doc('batal/'+id);await(ya?r.set(v):r.delete());pesan(ya?'Penjualan dibatalkan':'Penjualan dikembalikan')}
+  catch{dulu?batal.set(id,dulu):batal.delete(id);gambar();pesan('Gagal, belum tersambung. Coba lagi.')}}
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.batal||b.dataset.balik,t=ekspor.find(x=>x.id==id);if(!t)return;if(b.dataset.balik)return setBatal(id,t.tgl,false);batalId=t;$('#dbi').textContent=jam(t.t)+' · '+rp(t.tot)+' · '+isiTxt(t.q);$('#db').showModal()};
 $('#yab').onclick=()=>{$('#db').close();setBatal(batalId.id,batalId.tgl,true)};
 
@@ -260,8 +260,36 @@ const lanjut=()=>{for(const id in kerja)if(kerja[id].kotor&&!kerja[id].jalan)kir
 addEventListener('online',lanjut);document.addEventListener('visibilitychange',()=>{if(!document.hidden){lanjut();gambar()}});
 
 try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(Q)){const v=JSON.parse(localStorage.getItem(k));if(v?.tx){mine.set(k.slice(Q.length),v);kerja[k.slice(Q.length)]={kotor:true}}}}}catch{}
-try{const b=JSON.parse(ls.get('cc:batal')||'{}');for(const k in b)batal.set(k,b[k])}catch{}
 dl={save:({filename,data})=>{const b=new Blob([data],{type:'text/csv;charset=utf-8'}),a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);return Promise.resolve()}};
-siap=true;masalah='';lambat=false;$('#unduh').hidden=false;info();gKasir();rute();lanjut();
+$('#unduh').hidden=false;
+function buatStore(base){
+  const api=async(p,o)=>{let r;try{r=await fetch(base+p,o)}catch(e){throw Object.assign(new Error('net'),{code:'unavailable'})}
+    if(!r.ok)throw Object.assign(new Error('http '+r.status),{code:r.status==400?'invalid_argument':'unavailable'});
+    return r.json()};
+  const qs=f=>{const q=new URLSearchParams();for(const [k,op,v] of f){if(k=='tgl'){if(op=='>=')q.set('from',v);if(op=='<=')q.set('to',v)}}return q.toString()};
+  const doc=p=>{const i=p.indexOf('/'),c=p.slice(0,i),id=p.slice(i+1),u='/api/doc/'+c+'/'+encodeURIComponent(id);
+    return{set:d=>api(u,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(d)}),delete:()=>api(u,{method:'DELETE'})}};
+  const collection=name=>{let f=[];const c={
+      where:(k,op,v)=>{f=[...f,[k,op,v]];return c},
+      get:async()=>{const arr=await api('/api/coll/'+name+'?'+qs(f));return{docs:arr.map(x=>({id:x.id,data:()=>x.data}))}},
+      onSnapshot:(cb,err)=>{let last=new Map(),t=null,mati=false;
+        const tick=async()=>{try{const arr=await api('/api/coll/'+name+'?'+qs(f));if(mati)return;const cur=new Map(arr.map(x=>[x.id,x.data])),ch=[];
+            for(const [id,d] of cur){const p=last.get(id);if(!p||JSON.stringify(p)!==JSON.stringify(d))ch.push({type:p?'modified':'added',doc:{id,data:()=>d}})}
+            for(const id of last.keys())if(!cur.has(id))ch.push({type:'removed',doc:{id,data:()=>undefined}});
+            last=cur;cb({docChanges:ch,metadata:{fromCache:false}})}catch(e){err&&err(e)}};
+        tick();t=setInterval(tick,3500);return{unsubscribe:()=>{mati=true;clearInterval(t)}}}};
+    return c};
+  return{doc,collection}}
+let nyambung=false;
+async function sambung(){if(store||nyambung)return;nyambung=true;
+  try{let base=null;try{const r=await fetch('api.json?ts='+Date.now(),{cache:'no-store'});if(r.ok)base=(await r.json()).api||null}catch{}
+    if(!base)throw 0;
+    const st=buatStore(base);await st.collection('penjualan').where('tgl','>=',HIDUP).get();
+    store=st;masalah='';lambat=false;info();pasang();lanjut()}
+  catch(e){masalah='putus';siap=true;info();gambar()}
+  finally{nyambung=false}}
+gKasir();rute();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('online',()=>{if(!store)sambung()});
+sambung();
 }</script></body></html>
