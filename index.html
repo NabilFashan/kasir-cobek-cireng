@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c0d08);--ink:light-dark(#2a1008,#ffeedd);--soft:light-dark(#75503f,#cfa893);--line:light-dark(#efdcd0,#46281c);--fill:light-dark(#fff1e4,#30190f);
---red:light-dark(#c4160c,#9c150d);--redtxt:light-dark(#b3140b,#ff8d7c);--ta:light-dark(#ffc81e,#e0a90c);--bb:light-dark(#ff8f33,#dd701b);--cp:light-dark(#8cc63f,#6da32c);--dk:#2a1008}
+--red:light-dark(#c4160c,#9c150d);--redtxt:light-dark(#b3140b,#ff8d7c);--ta:light-dark(#ffc81e,#e0a90c);--bb:light-dark(#ff8f33,#dd701b);--cp:light-dark(#8cc63f,#6da32c);--cr:light-dark(#ff9fc4,#d1688f);--dk:#2a1008}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -48,11 +48,12 @@ header h1{font-size:24px;flex:1}
 <symbol id="tahu" viewBox="0 0 60 60" overflow="visible"><rect x="6" y="9" width="50" height="49" rx="9" fill="#5e1006" opacity=".45"/><rect x="3" y="3" width="50" height="49" rx="9" fill="#b8640f"/><rect x="3" y="3" width="50" height="43" rx="9" fill="#eba02c"/><path d="M11 9h30" stroke="#ffd27a" stroke-width="4" stroke-linecap="round"/><path d="M14 20c8-7 21-6 27 0 4 7 2 15-3 19-8 4-18 3-23-1-5-5-5-13-1-18z" fill="#fff7e6"/><path d="M18 34c6 5 14 5 20 1" stroke="#e6cfa6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 23l5 3M34 24l-3 5" stroke="#5aa02c" stroke-width="3" stroke-linecap="round"/></symbol>
 <symbol id="bala" viewBox="0 0 70 60" overflow="visible"><path d="M8 27C4 13 18 14 24 8c8-7 15 0 23 0 9 0 9 9 16 14 6 6-1 12 0 19-2 10-13 6-19 12-8 5-14-2-22 0-10 0-8-9-14-13-4-5-1-9 0-13z" fill="#5e1006" opacity=".45" transform="translate(4 5)"/><path d="M8 27C4 13 18 14 24 8c8-7 15 0 23 0 9 0 9 9 16 14 6 6-1 12 0 19-2 10-13 6-19 12-8 5-14-2-22 0-10 0-8-9-14-13-4-5-1-9 0-13z" fill="#c77413"/><path d="M12 25c1-9 11-8 17-13 7-4 12 1 18 1 6 1 6 7 11 11 3 6-3 9-4 14-5 6-12 3-18 7-7 2-11-2-17-3-7-2-8-10-7-17z" fill="#f2b03d"/><g fill="none" stroke-width="4" stroke-linecap="round"><path d="M20 26l10-4M42 34l8-5" stroke="#f2661c"/><path d="M24 37l9 2M39 18l7 3" stroke="#5aa02c"/><path d="M35 28l5-1M45 42l-6 1" stroke="#fff0c4"/></g></symbol>
 <symbol id="cabe" viewBox="0 0 60 24" overflow="visible"><path d="M8 9c14-8 34-6 48 9C40 23 16 24 8 15z" fill="#3f8f1f"/><path d="M14 10c10-4 20-3 28 1" stroke="#9ad95c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M9 12L1 9" stroke="#2c5f14" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="cireng" viewBox="0 0 60 60" overflow="visible"><ellipse cx="30" cy="46" rx="23" ry="9" fill="#5e1006" opacity=".35"/><path d="M10 32C5 18 19 8 32 10c13-2 22 8 19 21-3 12-15 16-25 15-10-1-14-6-16-14z" fill="#d9a44f"/><path d="M14 30c0-10 11-15 19-14 9 0 14 6 12 15-2 8-11 12-18 11-8 0-12-4-13-12z" fill="#f7e3ae"/><g fill="#b98a3c"><circle cx="23" cy="27" r="2"/><circle cx="35" cy="24" r="1.6"/><circle cx="30" cy="36" r="1.8"/><circle cx="40" cy="33" r="1.4"/></g></symbol>
 </defs></svg>
 
 <main id="jual">
 <style>
-#jual{display:grid;grid-template-rows:repeat(3,minmax(128px,1fr))}#jual>style{display:none}
+#jual{display:grid;grid-template-rows:repeat(4,minmax(96px,1fr))}#jual>style{display:none}
 .m{position:relative;overflow:hidden;color:var(--dk);display:flex}
 .m .add{position:absolute;inset:0;width:100%;text-align:left;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .m .add:active{background:#fff5}
@@ -61,7 +62,7 @@ header h1{font-size:24px;flex:1}
 .st{position:absolute;left:12px;bottom:10px;display:flex;align-items:center;gap:4px;background:var(--dk);color:#fff;border-radius:99px;z-index:1}
 .st button{width:46px;font-size:26px;line-height:1}.st b{min-width:26px;text-align:center;font-size:20px}
 .m.on .add{padding-bottom:62px}
-@media(min-width:700px){#jual{grid-template:minmax(300px,1fr)/repeat(3,1fr)}.m .add{justify-content:flex-start;padding-top:28px}.m>svg{right:50%;translate:50% 0;top:32%;width:86%}.st{left:50%;translate:-50%;bottom:20px}}
+@media(min-width:700px){#jual{grid-template:minmax(150px,1fr) minmax(150px,1fr)/repeat(2,1fr)}.m .add{justify-content:flex-start;padding-top:28px}.m>svg{right:50%;translate:50% 0;top:32%;width:86%}.st{left:50%;translate:-50%;bottom:20px}}
 </style>
 <section class="m" data-k="ta" style="background:var(--ta)"><button class="add" aria-label="Tambah tahu aci"><span class="d">Tahu aci</span><small>Rp 15.000</small></button>
 <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#cobek"/><use href="#tahu" x="42" y="50" width="56" height="56" transform="rotate(-14 70 78)"/><use href="#tahu" x="98" y="58" width="56" height="56" transform="rotate(16 126 86)"/><use href="#tahu" x="66" y="98" width="58" height="58" transform="rotate(5 95 127)"/><use href="#cabe" x="116" y="122" width="44" height="18" transform="rotate(-30 138 130)"/></svg>
@@ -72,6 +73,9 @@ header h1{font-size:24px;flex:1}
 <section class="m" data-k="cp" style="background:var(--cp)"><button class="add" aria-label="Tambah campur"><span class="d">Campur</span><small>Rp 15.000</small></button>
 <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#cobek"/><use href="#bala" x="36" y="46" width="74" height="64" transform="rotate(-16 73 78)"/><use href="#tahu" x="100" y="50" width="56" height="56" transform="rotate(14 128 78)"/><use href="#tahu" x="48" y="102" width="54" height="54" transform="rotate(-8 75 129)"/><use href="#bala" x="94" y="98" width="70" height="60" transform="rotate(24 129 128)"/></svg>
 <div class="st" hidden><button class="min" aria-label="Kurangi campur">−</button><b>0</b><button class="plus" aria-label="Tambah satu campur">+</button></div></section>
+<section class="m" data-k="cr" style="background:var(--cr)"><button class="add" aria-label="Tambah cireng"><span class="d">Cireng</span><small>Rp 15.000</small></button>
+<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#cobek"/><use href="#cireng" x="40" y="46" width="66" height="66" transform="rotate(-14 73 79)"/><use href="#cireng" x="96" y="54" width="64" height="64" transform="rotate(18 128 86)"/><use href="#cireng" x="62" y="100" width="66" height="66" transform="rotate(6 95 133)"/><use href="#cabe" x="110" y="118" width="44" height="18" transform="rotate(-26 132 127)"/></svg>
+<div class="st" hidden><button class="min" aria-label="Kurangi cireng">−</button><b>0</b><button class="plus" aria-label="Tambah satu cireng">+</button></div></section>
 </main>
 
 <style>
@@ -120,7 +124,7 @@ dialog label{font-weight:600;display:block}dialog input{display:block;width:100%
 
 <script>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const HARGA=15000,MENU=[['ta','Tahu aci'],['bb','Bala-bala'],['cp','Campur']];
+const HARGA=15000,MENU=[['ta','Tahu aci'],['bb','Bala-bala'],['cp','Campur'],['cr','Cireng']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
@@ -130,7 +134,7 @@ const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>p2(b.toStr
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const Q='cc:antri:',SES=uid();
 
-let cart={ta:0,bb:0,cp:0},cara='tunai',kasir=ls.get('cc:kasir')||'',mode='hari',geser=0,tab='jual',lihat=100;
+let cart={ta:0,bb:0,cp:0,cr:0},cara='tunai',kasir=ls.get('cc:kasir')||'',mode='hari',geser=0,tab='jual',lihat=100;
 let store=null,dl=null,siap=false,masalah='',lambat=false,batalId=null;
 const docs=new Map(),mine=new Map(),batal=new Map(),sudah=new Set(); // docs: dari server, mine: dari HP ini
 
@@ -215,8 +219,8 @@ let tt;function pesan(s,undo){clearTimeout(tt);const T=$('#toast');T.querySelect
 
 /* ---------- jual & bayar ---------- */
 $('#jual').addEventListener('click',e=>{const m=e.target.closest('.m'),b=e.target.closest('button');if(!m||!b)return;const k=m.dataset.k;cart[k]=Math.max(0,cart[k]+(b.className=='min'?-1:1));gCart()});
-$('#kosong').onclick=()=>{const c=cart;cart={ta:0,bb:0,cp:0};gCart();pesan('Pesanan dikosongkan',()=>{cart=c;gCart()})};
-const total=()=>(cart.ta+cart.bb+cart.cp)*HARGA,uangIsi=()=>+$('#uang').value.replace(/\D/g,'')||0;
+$('#kosong').onclick=()=>{const c=cart;cart={ta:0,bb:0,cp:0,cr:0};gCart();pesan('Pesanan dikosongkan',()=>{cart=c;gCart()})};
+const total=()=>(cart.ta+cart.bb+cart.cp+cart.cr)*HARGA,uangIsi=()=>+$('#uang').value.replace(/\D/g,'')||0;
 function gBayar(){const t=total(),u=uangIsi();$('#mt').setAttribute('aria-pressed',cara=='tunai');$('#mq').setAttribute('aria-pressed',cara=='qr');$('#tun').hidden=cara!='tunai';$('#qrm').hidden=cara!='qr';
   const kr=u&&u<t,[a,b]=$('#kem').children;a.textContent=kr?'Uangnya kurang':'Kembalian';b.textContent=rp(u?Math.abs(u-t):0);$('#kem').style.color=kr?'var(--redtxt)':'';$('#simpan').disabled=cara=='tunai'&&!!kr}
 $('#bayar').onclick=()=>{const t=total();if(!t)return;$('#dpt').textContent=rp(t);$('#dpi').textContent=isiTxt(cart);$('#uang').value='';cara='tunai';
@@ -227,7 +231,7 @@ const tulisUang=n=>$('#uang').value=n?n.toLocaleString('id-ID'):'';
 $('#uang').oninput=()=>{tulisUang(uangIsi());gBayar()};
 $('.q').onclick=e=>{const b=e.target.closest('button');if(b){tulisUang(+b.dataset.u);gBayar()}};
 $('#simpan').onclick=()=>{const tot=total();if(!tot)return;const n=new Date(),tgl=iso(n),id=tgl+'~'+SES,t={id:uid(),t:+n,q:{...cart},h:HARGA,b:cara,u:cara=='tunai'?uangIsi()||tot:tot,k:kasir};
-  const d=mine.get(id)||{tgl,tx:[]};mine.set(id,{tgl,tx:[...d.tx,t]});cart={ta:0,bb:0,cp:0};$('#dp').close();antri(id);gambar();
+  const d=mine.get(id)||{tgl,tx:[]};mine.set(id,{tgl,tx:[...d.tx,t]});cart={ta:0,bb:0,cp:0,cr:0};$('#dp').close();antri(id);gambar();
   pesan(rp(tot)+' '+(t.b=='qr'?'QR':'tunai')+' dicatat'+(t.u>tot?'. Kembali '+rp(t.u-tot):''),()=>setBatal(t.id,tgl,true))};
 
 /* ---------- batalkan ---------- */
@@ -249,7 +253,7 @@ $('#salin').onclick=async()=>{const P=periode(),a=ambil(P.dari,P.sampai).filter(
   const tg=P.dari==P.sampai?tglTxt(P.a,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):tglTxt(P.a,{day:'numeric',month:'short'})+' – '+tglTxt(P.b,{day:'numeric',month:'short',year:'numeric'});
   const s=['*Rekap Cobek Cireng*',tg,'','Omzet: '+rp(om),'Tunai: '+rp(om-qr),'QR: '+rp(qr),'',...MENU.map(([k,n])=>n+': '+jumlah(a,t=>t.q[k])+' porsi'),'Total: '+jumlah(a,t=>t.n)+' porsi, '+a.length+' transaksi'].join('\n');
   try{await navigator.clipboard.writeText(s);pesan('Rekap disalin, tinggal tempel di WA')}catch{pesan('Gagal menyalin di HP ini')}};
-const baris=t=>({Tanggal:t.tgl,Jam:jam(t.t),'Tahu aci':t.q.ta,'Bala-bala':t.q.bb,Campur:t.q.cp,Total:t.tot,Bayar:t.b=='qr'?'QR':'Tunai',Kasir:t.k,Status:t.x?'Dibatalkan':'Sah'});
+const baris=t=>({Tanggal:t.tgl,Jam:jam(t.t),'Tahu aci':t.q.ta,'Bala-bala':t.q.bb,Campur:t.q.cp,Cireng:t.q.cr,Total:t.tot,Bayar:t.b=='qr'?'QR':'Tunai',Kasir:t.k,Status:t.x?'Dibatalkan':'Sah'});
 $('#unduh').onclick=async()=>{const P=periode(),a=ambil(P.dari,P.sampai).reverse().map(baris);if(!a.length)return pesan('Belum ada data di periode ini');
   const sel=v=>{v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
   const csv='\ufeff'+[Object.keys(a[0]),...a.map(Object.values)].map(r=>r.map(sel).join(';')).join('\r\n');
