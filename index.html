@@ -190,7 +190,7 @@ function periode(g=geser){const n=new Date();let a,b,nama,lalu;
   else{a=new Date(n.getFullYear(),n.getMonth()+g,1);b=new Date(n.getFullYear(),n.getMonth()+g+1,0);nama=tglTxt(a,{month:'long',year:'numeric'});lalu=g==0?'Bulan lalu':'Bulan sebelumnya'}
   return{a,b,dari:iso(a),sampai:iso(b),nama,lalu}}
 const isiTxt=q=>MENU.filter(([k])=>q[k]).map(([k,n])=>q[k]+' '+n.toLowerCase()).join(', ');
-const shf=t=>t.s=='M'?'Malam':t.s=='P'?'Pagi':(new Date(t.t).getHours()<15?'Malam':'Pagi');
+const shf=t=>t.s=='M'?'Malam':t.s=='P'?'Pagi':(new Date(t.t).getHours()<15?'Pagi':'Malam');
 
 /* ---------- tampilan ---------- */
 function gCart(){let n=0;for(const s of $$('.m')){const c=cart[s.dataset.k];n+=c;s.classList.toggle('on',c>0);s.querySelector('.st').hidden=!c;s.querySelector('.st b').textContent=c}
