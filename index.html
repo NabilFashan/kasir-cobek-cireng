@@ -30,9 +30,12 @@ main{flex:1;overflow-y:auto;overflow-x:clip;min-height:0}
 header{background:var(--red);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 16px}
 header h1{font-size:24px;flex:1}
 #kasir{border:2px solid #ffffff80;border-radius:99px;padding:0 14px;font-weight:600;font-size:15px;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shift{border:2px solid #ffffff80;border-radius:99px;padding:0 12px;font-weight:800;font-size:15px;white-space:nowrap}
+#shift[data-s=M]{background:#2a1008}
+#shP[aria-pressed=true]{background:var(--ta)}#shM[aria-pressed=true]{background:var(--dk);color:#fff}
 #info{background:var(--dk);color:#fff;padding:8px 16px;font-size:14px}
 </style>
-<header><h1>Cobek Cireng</h1><button id="kasir">Isi nama kasir</button></header>
+<header><h1>Cobek Cireng</h1><button id="shift" data-s="P">Pagi</button><button id="kasir">Isi nama kasir</button></header>
 <div id="info" role="status" hidden></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -121,6 +124,7 @@ dialog label{font-weight:600;display:block}dialog input{display:block;width:100%
 <p id="qrm">Cek dulu notifikasi uang masuk, baru simpan.</p>
 <div class="two"><button class="alt" data-tutup>Kembali</button><button class="go" id="simpan">Simpan</button></div></dialog>
 <dialog id="dk"><form><h2>Siapa yang jaga?</h2><p>Nama ini dicatat di tiap penjualan dari HP ini.</p><label for="nama">Nama kasir</label><input id="nama" maxlength="24" autocomplete="off"><div class="two" style="margin-top:16px"><button type="button" class="alt" data-tutup>Kembali</button><button class="go">Simpan</button></div></form></dialog>
+<dialog id="ds"><h2>Pilih shift</h2><p>Berlaku buat penjualan berikutnya dari HP ini.</p><div class="met"><button id="shP">Pagi</button><button id="shM">Malam</button></div><div class="two"><button class="alt" data-tutup>Kembali</button></div></dialog>
 <dialog id="db"><h2>Batalkan penjualan ini?</h2><p id="dbi"></p><p>Tidak dihitung lagi di rekap, tapi tetap kelihatan di riwayat.</p><div class="two"><button class="alt" data-tutup>Kembali</button><button class="go" id="yab">Ya, batalkan</button></div></dialog>
 
 <script>{
@@ -135,7 +139,7 @@ const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>p2(b.toStr
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const Q='cc:antri:',SES=uid();
 
-let cart={ta:0,bb:0,cp:0,cr:0},cara='tunai',kasir=ls.get('cc:kasir')||'',mode='hari',geser=0,tab='jual',lihat=100;
+let cart={ta:0,bb:0,cp:0,cr:0},cara='tunai',kasir=ls.get('cc:kasir')||'',mode='hari',geser=0,tab='jual',lihat=100,shift=ls.get('cc:shift')=='M'?'M':'P';
 let store=null,dl=null,siap=false,masalah='',lambat=false,batalId=null;
 const docs=new Map(),mine=new Map(),batal=new Map(),sudah=new Set(); // docs: dari server, mine: dari HP ini
 
@@ -186,7 +190,7 @@ function periode(g=geser){const n=new Date();let a,b,nama,lalu;
   else{a=new Date(n.getFullYear(),n.getMonth()+g,1);b=new Date(n.getFullYear(),n.getMonth()+g+1,0);nama=tglTxt(a,{month:'long',year:'numeric'});lalu=g==0?'Bulan lalu':'Bulan sebelumnya'}
   return{a,b,dari:iso(a),sampai:iso(b),nama,lalu}}
 const isiTxt=q=>MENU.filter(([k])=>q[k]).map(([k,n])=>q[k]+' '+n.toLowerCase()).join(', ');
-const SHIFT=15,shf=t=>new Date(t.t).getHours()<SHIFT?'Pagi':'Malam',rng=n=>n=='Pagi'?'00.00–'+p2(SHIFT)+'.00':p2(SHIFT)+'.00–23.59';
+const shf=t=>t.s=='M'?'Malam':t.s=='P'?'Pagi':(new Date(t.t).getHours()<15?'Malam':'Pagi');
 
 /* ---------- tampilan ---------- */
 function gCart(){let n=0;for(const s of $$('.m')){const c=cart[s.dataset.k];n+=c;s.classList.toggle('on',c>0);s.querySelector('.st').hidden=!c;s.querySelector('.st b').textContent=c}
@@ -199,7 +203,7 @@ function gRekap(P){
   let h=`<div class="slab"><div class="in"><span>Omzet</span><div class="d">${rp(om)}</div><p>${po} porsi dari ${all.length} transaksi</p><p>${P.lalu}: ${rp(lalu)}</p></div></div>
   <div class="pay"><div style="background:var(--ta)"><span>Tunai</span><b>${rp(om-qr)}</b></div><div style="background:var(--cp)"><span>QR</span><b>${rp(qr)}</b></div></div>`;
   const shc=n=>{const a=all.filter(t=>shf(t)==n),o=jumlah(a,t=>t.tot),q=jumlah(a.filter(t=>t.b=='qr'),t=>t.tot);
-    return `<div class="shc"><b>Shift ${n}</b><span>${rng(n)}</span><div class="d">${rp(o)}</div><p>${jumlah(a,t=>t.n)} porsi · ${a.length} transaksi</p><p>Tunai ${rp(o-q)} · QR ${rp(q)}</p><p>${MENU.map(([k,nm])=>nm+' '+jumlah(a,t=>t.q[k])).join(' · ')}</p></div>`};
+    return `<div class="shc"><b>Shift ${n}</b><span>dicatat manual kasir</span><div class="d">${rp(o)}</div><p>${jumlah(a,t=>t.n)} porsi · ${a.length} transaksi</p><p>Tunai ${rp(o-q)} · QR ${rp(q)}</p><p>${MENU.map(([k,nm])=>nm+' '+jumlah(a,t=>t.q[k])).join(' · ')}</p></div>`};
   h+=`<div class="sec"><h2>Shift pagi &amp; malam</h2><div class="sh">${shc('Pagi')}${shc('Malam')}</div></div>`;
   if(!all.length)h+=!siap&&!masalah&&!lambat?kosongHtml('Memuat data…',''):kosongHtml('Belum ada penjualan',geser?'Tidak ada catatan di periode ini.':'Catat dari tab Jual, angkanya langsung masuk ke sini.');
   else{
@@ -228,14 +232,14 @@ $('#kosong').onclick=()=>{const c=cart;cart={ta:0,bb:0,cp:0,cr:0};gCart();pesan(
 const total=()=>(cart.ta+cart.bb+cart.cp+cart.cr)*HARGA,uangIsi=()=>+$('#uang').value.replace(/\D/g,'')||0;
 function gBayar(){const t=total(),u=uangIsi();$('#mt').setAttribute('aria-pressed',cara=='tunai');$('#mq').setAttribute('aria-pressed',cara=='qr');$('#tun').hidden=cara!='tunai';$('#qrm').hidden=cara!='qr';
   const kr=u&&u<t,[a,b]=$('#kem').children;a.textContent=kr?'Uangnya kurang':'Kembalian';b.textContent=rp(u?Math.abs(u-t):0);$('#kem').style.color=kr?'var(--redtxt)':'';$('#simpan').disabled=cara=='tunai'&&!!kr}
-$('#bayar').onclick=()=>{const t=total();if(!t)return;$('#dpt').textContent=rp(t);$('#dpi').textContent=isiTxt(cart);$('#uang').value='';cara='tunai';
+$('#bayar').onclick=()=>{const t=total();if(!t)return;$('#dpt').textContent=rp(t);$('#dpi').textContent=isiTxt(cart)+' · Shift '+(shift=='M'?'Malam':'Pagi');$('#uang').value='';cara='tunai';
   const s=[...new Set([t<2e4?2e4:0,Math.ceil(t/5e4)*5e4,Math.ceil(t/1e5)*1e5])].filter(x=>x>t).sort((a,b)=>a-b).slice(0,3);
   $('.q').innerHTML=`<button data-u="${t}">Uang pas</button>`+s.map(x=>`<button data-u="${x}">${rp(x)}</button>`).join('');gBayar();$('#dp').showModal();$('#simpan').focus()};
 $('#mt').onclick=()=>{cara='tunai';gBayar()};$('#mq').onclick=()=>{cara='qr';gBayar()};
 const tulisUang=n=>$('#uang').value=n?n.toLocaleString('id-ID'):'';
 $('#uang').oninput=()=>{tulisUang(uangIsi());gBayar()};
 $('.q').onclick=e=>{const b=e.target.closest('button');if(b){tulisUang(+b.dataset.u);gBayar()}};
-$('#simpan').onclick=()=>{const tot=total();if(!tot)return;const n=new Date(),tgl=iso(n),id=tgl+'~'+SES,t={id:uid(),t:+n,q:{...cart},h:HARGA,b:cara,u:cara=='tunai'?uangIsi()||tot:tot,k:kasir};
+$('#simpan').onclick=()=>{const tot=total();if(!tot)return;const n=new Date(),tgl=iso(n),id=tgl+'~'+SES,t={id:uid(),t:+n,q:{...cart},h:HARGA,b:cara,u:cara=='tunai'?uangIsi()||tot:tot,k:kasir,s:shift};
   const d=mine.get(id)||{tgl,tx:[]};mine.set(id,{tgl,tx:[...d.tx,t]});cart={ta:0,bb:0,cp:0,cr:0};$('#dp').close();antri(id);gambar();
   pesan(rp(tot)+' '+(t.b=='qr'?'QR':'tunai')+' dicatat'+(t.u>tot?'. Kembali '+rp(t.u-tot):''),()=>setBatal(t.id,tgl,true))};
 
@@ -250,6 +254,10 @@ $('#yab').onclick=()=>{$('#db').close();setBatal(batalId.id,batalId.tgl,true)};
 for(const e of $$('.pr'))e.onclick=v=>{const b=v.target.closest('button');if(!b)return;if(b.dataset.mode){mode=b.dataset.mode;geser=0}else geser=Math.min(0,geser+ +b.dataset.g);lihat=100;gambar()};
 $('#more').onclick=()=>{lihat+=100;gambar()};
 const gKasir=()=>$('#kasir').textContent=kasir||'Isi nama kasir';
+const gShift=()=>{const b=$('#shift');b.textContent=shift=='M'?'Malam':'Pagi';b.dataset.s=shift};
+$('#shift').onclick=()=>{$('#shP').setAttribute('aria-pressed',shift=='P');$('#shM').setAttribute('aria-pressed',shift=='M');$('#ds').showModal()};
+const setShift=v=>{shift=v;ls.set('cc:shift',v);gShift();$('#ds').close();pesan('Shift '+(v=='M'?'malam':'pagi')+' dipilih')};
+$('#shP').onclick=()=>setShift('P');$('#shM').onclick=()=>setShift('M');
 $('#kasir').onclick=()=>{$('#nama').value=kasir;$('#dk').showModal()};
 $('#dk form').onsubmit=e=>{e.preventDefault();kasir=$('#nama').value.trim();ls.set('cc:kasir',kasir);gKasir();$('#dk').close()};
 for(const b of $$('[data-tutup]'))b.onclick=()=>b.closest('dialog').close();
@@ -302,7 +310,7 @@ async function sambung(){if(store||nyambung)return;nyambung=true;
     store=st;masalah='';lambat=false;info();pasang();lanjut()}
   catch(e){masalah='putus';siap=true;info();gambar()}
   finally{nyambung=false}}
-gKasir();rute();
+gKasir();gShift();rute();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('online',()=>{if(!store)sambung()});
 sambung();
