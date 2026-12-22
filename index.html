@@ -181,7 +181,7 @@ const angka=x=>Number.isFinite(+x)&&+x>0?+x:0;
 function ambil(dari,sampai){const o=[];
   for(const [,d] of new Map([...docs,...mine])){if(!d||typeof d.tgl!='string'||d.tgl<dari||d.tgl>sampai||!Array.isArray(d.tx))continue;
     for(const t of d.tx){if(!t||!/^[\w-]+$/.test(t.id))continue;const q={};let n=0;for(const [k] of MENU)n+=q[k]=angka(t.q?.[k]);
-      o.push({id:t.id,t:angka(t.t),tgl:d.tgl,q,n,h:angka(t.h),tot:n*angka(t.h),b:t.b=='qr'?'qr':'tunai',u:angka(t.u),k:String(t.k||''),x:batal.get(t.id)})}}
+      o.push({id:t.id,t:angka(t.t),tgl:d.tgl,q,n,h:angka(t.h),tot:n*angka(t.h),b:t.b=='qr'?'qr':'tunai',u:angka(t.u),k:String(t.k||''),s:t.s=='M'||t.s=='P'?t.s:'',x:batal.get(t.id)})}}
   return o.sort((a,b)=>b.t-a.t)}
 const jumlah=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 function periode(g=geser){const n=new Date();let a,b,nama,lalu;
