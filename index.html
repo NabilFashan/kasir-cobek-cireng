@@ -85,6 +85,7 @@ header h1{font-size:24px;flex:1}
 .slab{background:var(--red);color:#fff;padding:22px 16px}.in{max-width:968px;margin:auto}
 .slab .d{font-size:clamp(42px,13.5vw,68px);overflow-wrap:normal;white-space:nowrap}.slab p{margin:6px 0 0;font-size:17px}
 .pay{display:grid;grid-template-columns:1fr 1fr}.pay div{padding:14px 16px;color:var(--dk)}.pay b{display:block;font:400 clamp(22px,6.6vw,32px)/1.1 "Lilita One",sans-serif}.pay span{font-size:15px}
+.sh{display:grid;grid-template-columns:1fr 1fr;gap:10px}.shc{background:var(--fill);border-radius:14px;padding:12px}.shc>b{font:400 20px "Lilita One",sans-serif}.shc .d{font-size:24px;margin-top:2px}.shc p{margin:3px 0 0;font-size:14px}.shc>span{font-size:13px;color:var(--soft);display:block}
 .sec{padding:24px 16px 4px;max-width:1000px;margin:auto}.sec h2{font-size:22px;margin-bottom:12px}
 .r{margin-bottom:14px}.r p{margin:0 0 5px;display:flex;justify-content:space-between;gap:12px}.r i{display:block;height:18px;border-radius:4px;min-width:3px}
 .ch{display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:2px solid var(--ink)}.ch div{flex:1;background:var(--red);border-radius:3px 3px 0 0;min-height:0}.ch div.top{background:var(--ta)}
@@ -185,6 +186,7 @@ function periode(g=geser){const n=new Date();let a,b,nama,lalu;
   else{a=new Date(n.getFullYear(),n.getMonth()+g,1);b=new Date(n.getFullYear(),n.getMonth()+g+1,0);nama=tglTxt(a,{month:'long',year:'numeric'});lalu=g==0?'Bulan lalu':'Bulan sebelumnya'}
   return{a,b,dari:iso(a),sampai:iso(b),nama,lalu}}
 const isiTxt=q=>MENU.filter(([k])=>q[k]).map(([k,n])=>q[k]+' '+n.toLowerCase()).join(', ');
+const SHIFT=15,shf=t=>new Date(t.t).getHours()<SHIFT?'Pagi':'Malam',rng=n=>n=='Pagi'?'00.00–'+p2(SHIFT)+'.00':p2(SHIFT)+'.00–23.59';
 
 /* ---------- tampilan ---------- */
 function gCart(){let n=0;for(const s of $$('.m')){const c=cart[s.dataset.k];n+=c;s.classList.toggle('on',c>0);s.querySelector('.st').hidden=!c;s.querySelector('.st b').textContent=c}
@@ -196,6 +198,9 @@ function gRekap(P){
   const om=jumlah(all,t=>t.tot),po=jumlah(all,t=>t.n),qr=jumlah(all.filter(t=>t.b=='qr'),t=>t.tot);
   let h=`<div class="slab"><div class="in"><span>Omzet</span><div class="d">${rp(om)}</div><p>${po} porsi dari ${all.length} transaksi</p><p>${P.lalu}: ${rp(lalu)}</p></div></div>
   <div class="pay"><div style="background:var(--ta)"><span>Tunai</span><b>${rp(om-qr)}</b></div><div style="background:var(--cp)"><span>QR</span><b>${rp(qr)}</b></div></div>`;
+  const shc=n=>{const a=all.filter(t=>shf(t)==n),o=jumlah(a,t=>t.tot),q=jumlah(a.filter(t=>t.b=='qr'),t=>t.tot);
+    return `<div class="shc"><b>Shift ${n}</b><span>${rng(n)}</span><div class="d">${rp(o)}</div><p>${jumlah(a,t=>t.n)} porsi · ${a.length} transaksi</p><p>Tunai ${rp(o-q)} · QR ${rp(q)}</p><p>${MENU.map(([k,nm])=>nm+' '+jumlah(a,t=>t.q[k])).join(' · ')}</p></div>`};
+  h+=`<div class="sec"><h2>Shift pagi &amp; malam</h2><div class="sh">${shc('Pagi')}${shc('Malam')}</div></div>`;
   if(!all.length)h+=!siap&&!masalah&&!lambat?kosongHtml('Memuat data…',''):kosongHtml('Belum ada penjualan',geser?'Tidak ada catatan di periode ini.':'Catat dari tab Jual, angkanya langsung masuk ke sini.');
   else{
     const pm=MENU.map(([k,n])=>[k,n,jumlah(all,t=>t.q[k]),jumlah(all,t=>t.q[k]*t.h)]),mx=Math.max(...pm.map(x=>x[2]));
@@ -211,7 +216,7 @@ function gRekap(P){
 let ekspor=[];
 function gRiwayat(P){const a=ambil(P.dari,P.sampai);ekspor=a;let h='',hr='';
   for(const t of a.slice(0,lihat)){if(mode!='hari'&&t.tgl!=hr){hr=t.tgl;h+=`<div class="hd">${esc(tglTxt(new Date(t.t),{weekday:'long',day:'numeric',month:'long'}))}</div>`}
-    h+=`<div class="tx ${t.x?'x':''}"><div><p class="n"><b>${rp(t.tot)}</b> · ${t.b=='qr'?'QR':'Tunai'}</p><p class="n">${isiTxt(t.q)}</p><small>${jam(t.t)}${t.k?' · '+esc(t.k):''}${t.x?' · dibatalkan'+(t.x.k?' oleh '+esc(t.x.k):''):t.b!='qr'&&t.u>t.tot?' · kembali '+rp(t.u-t.tot):''}</small></div><button class="b" data-${t.x?'balik':'batal'}="${t.id}">${t.x?'Kembalikan':'Batalkan'}</button></div>`}
+    h+=`<div class="tx ${t.x?'x':''}"><div><p class="n"><b>${rp(t.tot)}</b> · ${t.b=='qr'?'QR':'Tunai'}</p><p class="n">${isiTxt(t.q)}</p><small>${jam(t.t)} · ${shf(t)}${t.k?' · '+esc(t.k):''}${t.x?' · dibatalkan'+(t.x.k?' oleh '+esc(t.x.k):''):t.b!='qr'&&t.u>t.tot?' · kembali '+rp(t.u-t.tot):''}</small></div><button class="b" data-${t.x?'balik':'batal'}="${t.id}">${t.x?'Kembalikan':'Batalkan'}</button></div>`}
   $('#list').innerHTML=h||(!siap&&!masalah&&!lambat?kosongHtml('Memuat data…',''):kosongHtml('Belum ada penjualan','Setiap transaksi bakal muncul di sini.'));$('#more').hidden=a.length<=lihat}
 function gambar(){gCart();if(tab=='jual')return;const P=gPeriode(),L=periode(geser-1);lama(L.dari,P.sampai);tab=='rekap'?gRekap(P):gRiwayat(P)}
 function rute(){const h=location.hash.slice(1);tab=['jual','rekap','riwayat'].includes(h)?h:'jual';for(const m of $$('main'))m.hidden=m.id!=tab;for(const a of $$('nav a'))a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');gambar()}
@@ -251,9 +256,10 @@ for(const b of $$('[data-tutup]'))b.onclick=()=>b.closest('dialog').close();
 for(const d of $$('dialog'))d.addEventListener('click',e=>{if(e.target==d&&e.clientY<d.getBoundingClientRect().top)d.close()});
 $('#salin').onclick=async()=>{const P=periode(),a=ambil(P.dari,P.sampai).filter(t=>!t.x),om=jumlah(a,t=>t.tot),qr=jumlah(a.filter(t=>t.b=='qr'),t=>t.tot);
   const tg=P.dari==P.sampai?tglTxt(P.a,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):tglTxt(P.a,{day:'numeric',month:'short'})+' – '+tglTxt(P.b,{day:'numeric',month:'short',year:'numeric'});
-  const s=['*Rekap Cobek Cireng*',tg,'','Omzet: '+rp(om),'Tunai: '+rp(om-qr),'QR: '+rp(qr),'',...MENU.map(([k,n])=>n+': '+jumlah(a,t=>t.q[k])+' porsi'),'Total: '+jumlah(a,t=>t.n)+' porsi, '+a.length+' transaksi'].join('\n');
+  const sp=jumlah(a.filter(t=>shf(t)=='Pagi'),t=>t.tot),sm=jumlah(a.filter(t=>shf(t)=='Malam'),t=>t.tot);
+  const s=['*Rekap Cobek Cireng*',tg,'','Omzet: '+rp(om),'Tunai: '+rp(om-qr),'QR: '+rp(qr),'Shift pagi: '+rp(sp),'Shift malam: '+rp(sm),'',...MENU.map(([k,n])=>n+': '+jumlah(a,t=>t.q[k])+' porsi'),'Total: '+jumlah(a,t=>t.n)+' porsi, '+a.length+' transaksi'].join('\n');
   try{await navigator.clipboard.writeText(s);pesan('Rekap disalin, tinggal tempel di WA')}catch{pesan('Gagal menyalin di HP ini')}};
-const baris=t=>({Tanggal:t.tgl,Jam:jam(t.t),'Tahu aci':t.q.ta,'Bala-bala':t.q.bb,Campur:t.q.cp,Cireng:t.q.cr,Total:t.tot,Bayar:t.b=='qr'?'QR':'Tunai',Kasir:t.k,Status:t.x?'Dibatalkan':'Sah'});
+const baris=t=>({Tanggal:t.tgl,Jam:jam(t.t),Shift:shf(t),'Tahu aci':t.q.ta,'Bala-bala':t.q.bb,Campur:t.q.cp,Cireng:t.q.cr,Total:t.tot,Bayar:t.b=='qr'?'QR':'Tunai',Kasir:t.k,Status:t.x?'Dibatalkan':'Sah'});
 $('#unduh').onclick=async()=>{const P=periode(),a=ambil(P.dari,P.sampai).reverse().map(baris);if(!a.length)return pesan('Belum ada data di periode ini');
   const sel=v=>{v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
   const csv='\ufeff'+[Object.keys(a[0]),...a.map(Object.values)].map(r=>r.map(sel).join(';')).join('\r\n');
